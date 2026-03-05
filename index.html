@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="계측변환">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>계측 변환기</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
+  --surface:#1e293b;
+  --border:#334155;--border2:#3f526b;
+  --text:#f1f5f9;--text2:#94a3b8;--text3:#64748b;
+  --blue:#38bdf8;--blue-dim:rgba(56,189,248,0.12);--blue-glow:rgba(56,189,248,0.25);
+  --orange:#fb923c;--orange-dim:rgba(251,146,60,0.12);--orange-glow:rgba(251,146,60,0.25);
+  --green:#4ade80;--green-dim:rgba(74,222,128,0.12);--green-glow:rgba(74,222,128,0.25);
+  --purple:#c084fc;--purple-dim:rgba(192,132,252,0.12);--purple-glow:rgba(192,132,252,0.25);
+  --cyan:#22d3ee;--cyan-dim:rgba(34,211,238,0.12);--cyan-glow:rgba(34,211,238,0.25);
+  --yellow:#facc15;--yellow-dim:rgba(250,204,21,0.12);--yellow-glow:rgba(250,204,21,0.25);
+  --pink:#f472b6;--pink-dim:rgba(244,114,182,0.12);--pink-glow:rgba(244,114,182,0.25);
+  --red:#f87171;--radius:16px;--rsm:10px;
+}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;-webkit-font-smoothing:antialiased}
+.app{max-width:460px;margin:0 auto;padding:0 14px 120px;overflow:hidden}
+
+/* ── Header ── */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 2px 16px}
+.hdr-left{display:flex;align-items:center;gap:12px}
+.hdr-icon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#0f2744,#1a3a5c);border:1px solid rgba(56,189,248,.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 0 16px rgba(56,189,248,.15)}
+.hdr h1{font-size:20px;font-weight:700;letter-spacing:-0.5px}
+.hdr p{font-size:10px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace;letter-spacing:1.5px}
+.badge{background:var(--blue-dim);border:1px solid rgba(56,189,248,.3);color:var(--blue);font-family:'DM Mono',monospace;font-size:10px;font-weight:600;padding:5px 11px;border-radius:20px;letter-spacing:1px}
+
+/* ── Tabs ── */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.tabs2{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:16px}
+.tab{padding:10px 2px;border:1.5px solid var(--border);border-radius:12px;background:var(--surface);font-family:'Outfit',sans-serif;font-size:10px;font-weight:600;color:var(--text3);cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.3}
+.tab svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.act-b{background:var(--blue-dim);border-color:var(--blue);color:var(--blue);box-shadow:0 0 18px var(--blue-glow)}
+.tab.act-o{background:var(--orange-dim);border-color:var(--orange);color:var(--orange);box-shadow:0 0 18px var(--orange-glow)}
+.tab.act-g{background:var(--green-dim);border-color:var(--green);color:var(--green);box-shadow:0 0 14px var(--green-glow)}
+.tab.act-c{background:var(--cyan-dim);border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 14px var(--cyan-glow)}
+.tab.act-y{background:var(--yellow-dim);border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 14px var(--yellow-glow)}
+.tab.act-p{background:var(--pink-dim);border-color:var(--pink);color:var(--pink);box-shadow:0 0 14px var(--pink-glow)}
+
+/* ── Card ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin-bottom:12px;overflow:hidden}
+.card-t{font-family:'DM Mono',monospace;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.card-t::before{content:'';display:inline-block;width:3px;height:12px;border-radius:2px;background:var(--blue);flex-shrink:0}
+.card-t.o::before{background:var(--orange)}
+.card-t.g::before{background:var(--green)}
+.card-t.p::before{background:var(--purple)}
+.card-t.c::before{background:var(--cyan)}
+.card-t.y::before{background:var(--yellow)}
+.card-t.pk::before{background:var(--pink)}
+
+/* ── Rows / Groups ── */
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;width:100%}
+.row.r3{grid-template-columns:1fr 1fr 1fr}
+.row.r4{grid-template-columns:1fr 1fr 1fr 1fr}
+.row:last-child{margin-bottom:0}
+.grp{min-width:0;width:100%}
+.grp label{display:block;font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:.3px}
+
+/* ── Input wrap ── */
+.iw{display:flex;align-items:center;border:1.5px solid var(--border2);border-radius:var(--rsm);background:var(--bg);overflow:hidden;transition:border-color .2s,box-shadow .2s;width:100%;min-width:0}
+.iw:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-dim)}
+.iw.o:focus-within{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-dim)}
+.iw.g:focus-within{border-color:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
+.iw input{flex:1;min-width:0;padding:11px 10px;border:none;background:transparent;color:var(--text);font-family:'DM Mono',monospace;font-size:15px;font-weight:500;outline:none;-webkit-appearance:none}
+.iw input::-webkit-outer-spin-button,.iw input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.iw input[type=number]{-moz-appearance:textfield}
+.iw input.big{font-size:22px;padding:13px 10px}
+.iw .unit{font-family:'DM Mono',monospace;font-size:12px;font-weight:500;color:var(--text3);padding-right:10px;flex-shrink:0}
+
+/* ── ± button ── */
+.pm{width:36px;min-height:44px;border:none;border-right:1px solid var(--border);background:var(--bg2);color:var(--text2);font-size:16px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;user-select:none;-webkit-user-select:none}
+.pm:active,.pm.flash{background:var(--blue-dim);color:var(--blue)}
+.pm.o:active,.pm.o.flash{background:var(--orange-dim);color:var(--orange)}
+
+/* ── Selector buttons ── */
+.sel-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.sel-btn{flex:1;min-width:0;padding:9px 4px;border:1.5px solid var(--border2);border-radius:var(--rsm);background:var(--bg);font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text3);text-align:center;cursor:pointer;transition:all .18s;white-space:nowrap}
+.sel-btn.on-g{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+.sel-btn.on-b{border-color:var(--blue);background:var(--blue-dim);color:var(--blue)}
+.sel-btn.on-pk{border-color:var(--pink);background:var(--pink-dim);color:var(--pink)}
+.sel-btn.on-c{border-color:var(--cyan);background:var(--cyan-dim);color:var(--cyan)}
+.sel-btn.on-y{border-color:var(--yellow);background:var(--yellow-dim);color:var(--yellow)}
+.sel-btn.on-o{border-color:var(--orange);background:var(--orange-dim);color:var(--orange)}
+
+/* ── Divider ── */
+.div{height:1px;background:var(--border);margin:14px 0}
+
+/* ── Result box ── */
+.res{border-radius:var(--rsm);margin-top:14px}
+.res-in{padding:18px 16px;text-align:center;border-radius:var(--rsm)}
+.res.b .res-in{background:linear-gradient(135deg,rgba(56,189,248,.08),rgba(14,165,233,.04));border:1px solid rgba(56,189,248,.2)}
+.res.o .res-in{background:linear-gradient(135deg,rgba(251,146,60,.08),rgba(234,88,12,.04));border:1px solid rgba(251,146,60,.2)}
+.res.g .res-in{background:linear-gradient(135deg,rgba(74,222,128,.08),rgba(34,197,94,.04));border:1px solid rgba(74,222,128,.2)}
+.res.p .res-in{background:linear-gradient(135deg,rgba(192,132,252,.08),rgba(168,85,247,.04));border:1px solid rgba(192,132,252,.2)}
+.res.c .res-in{background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(6,182,212,.04));border:1px solid rgba(34,211,238,.2)}
+.res.y .res-in{background:linear-gradient(135deg,rgba(250,204,21,.08),rgba(234,179,8,.04));border:1px solid rgba(250,204,21,.2)}
+.res.pk .res-in{background:linear-gradient(135deg,rgba(244,114,182,.08),rgba(236,72,153,.04));border:1px solid rgba(244,114,182,.2)}
+.res-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:2px;font-weight:600;margin-bottom:6px;font-family:'DM Mono',monospace}
+.res-val{font-family:'DM Mono',monospace;font-size:40px;font-weight:600;line-height:1;letter-spacing:-1px}
+.res-val.b{color:var(--blue)}.res-val.o{color:var(--orange)}.res-val.g{color:var(--green)}.res-val.p{color:var(--purple)}.res-val.c{color:var(--cyan)}.res-val.y{color:var(--yellow)}.res-val.pk{color:var(--pink)}
+.res-unit{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3);margin-top:4px}
+.res-sub{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.06)}
+
+/* ── Progress ── */
+.prog{margin-top:14px}
+.prog-tr{height:4px;background:var(--bg3);border-radius:2px;overflow:hidden}
+.prog-fi{height:100%;border-radius:2px;transition:width .35s cubic-bezier(.4,0,.2,1)}
+.prog-fi.b{background:linear-gradient(90deg,#7dd3fc,var(--blue))}
+.prog-lbls{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ── Detail grid ── */
+.det{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.det.d3{grid-template-columns:1fr 1fr 1fr}
+.det-i{background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 8px;text-align:center}
+.det-i .v{font-family:'DM Mono',monospace;font-size:15px;font-weight:600;color:var(--text)}
+.det-i .v.g{color:var(--green)}.det-i .v.p{color:var(--purple)}.det-i .v.o{color:var(--orange)}
+.det-i .l{font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600}
+
+/* ── NFB result ── */
+.nfb-box{margin-top:12px;background:var(--bg);border:1.5px solid rgba(74,222,128,.3);border-radius:var(--rsm);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.nfb-label{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px}
+.nfb-val{font-family:'DM Mono',monospace;font-size:22px;font-weight:700;color:var(--green)}
+
+/* ── EOCR boxes ── */
+.eocr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.eocr-item{background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:13px 10px;text-align:center;position:relative}
+.eocr-item.hi{border-color:rgba(248,113,113,.35)}
+.eocr-item.warn{border-color:rgba(251,146,60,.35)}
+.eocr-item.ok{border-color:rgba(74,222,128,.35)}
+.eocr-item .ev{font-family:'DM Mono',monospace;font-size:18px;font-weight:700}
+.eocr-item .ev.red{color:var(--red)}
+.eocr-item .ev.warn{color:var(--orange)}
+.eocr-item .ev.ok{color:var(--green)}
+.eocr-item .ev.p{color:var(--purple)}
+.eocr-item .el{font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.eocr-item .etip{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4}
+
+/* ── Toggle ── */
+.tog{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px;margin-top:12px;border:1px dashed var(--border2);border-radius:var(--rsm);background:transparent;color:var(--text3);font-family:'Outfit',sans-serif;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.tog:active{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+
+/* ── Pills (RTD) ── */
+.pills{display:flex;gap:8px;margin-bottom:14px}
+.pill{flex:1;padding:11px 6px;border:1.5px solid var(--border2);border-radius:var(--rsm);background:var(--bg);font-family:'DM Mono',monospace;font-size:13px;font-weight:600;color:var(--text3);text-align:center;cursor:pointer;transition:all .2s}
+.pill.on{border-color:var(--orange);background:var(--orange-dim);color:var(--orange);box-shadow:0 0 10px var(--orange-glow)}
+
+/* ── RTD Table ── */
+.rtbl{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;font-family:'DM Mono',monospace;font-size:11px}
+.rtbl .th{background:var(--orange-dim);color:var(--orange);padding:7px 4px;text-align:center;border-radius:5px;font-weight:600}
+.rtbl .td{background:var(--bg);color:var(--text2);padding:7px 4px;text-align:center;border-radius:5px;border:1px solid var(--border)}
+
+/* ── Info note ── */
+.note{font-size:11px;color:var(--text3);line-height:1.6;background:var(--bg);border:1px solid var(--border);border-radius:var(--rsm);padding:10px 12px;margin-top:10px}
+.note b{color:var(--text2)}
+
+/* ── Panel ── */
+.pnl{display:none}.pnl.on{display:block;animation:up .2s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Error ── */
+.err{color:var(--red);font-size:11px;text-align:center;margin-top:8px;font-family:'DM Mono',monospace}
+
+/* ── Install bar ── */
+.install-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:14px 16px;z-index:100;justify-content:space-between;align-items:center}
+.install-bar.show{display:flex}
+.install-bar span{font-size:13px;font-weight:500;color:var(--text2)}
+.install-btn{padding:8px 18px;border:none;border-radius:8px;background:var(--blue);color:#0f172a;font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.install-close{background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;padding:4px 8px}
+/* ── Sec label ── */
+.sec-lbl{font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;margin-bottom:10px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <div class="hdr-icon">
+        <svg width="26" height="20" viewBox="0 0 26 20" fill="none">
+          <!-- I -->
+          <rect x="1" y="0" width="5" height="20" rx="1" fill="url(#ic-grad)"/>
+          <!-- C outer -->
+          <path d="M10 0 H24 V4 H14 V16 H24 V20 H10 Q8 20 8 18 V2 Q8 0 10 0Z" fill="url(#ic-grad)"/>
+          <!-- 4 dots -->
+          <rect x="1"  y="23" width="3" height="3" rx="1" fill="rgba(56,189,248,0.4)"/>
+          <rect x="6"  y="23" width="3" height="3" rx="1" fill="rgba(56,189,248,0.4)"/>
+          <rect x="11" y="23" width="3" height="3" rx="1" fill="rgba(56,189,248,0.4)"/>
+          <rect x="16" y="23" width="3" height="3" rx="1" fill="rgba(56,189,248,0.4)"/>
+          <defs>
+            <linearGradient id="ic-grad" x1="0" y1="0" x2="0" y2="20" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7dd3fc"/>
+              <stop offset="100%" stop-color="#38bdf8"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div>
+        <h1>계측 변환기</h1>
+        <p>INSTRUMENT CALCULATOR</p>
+      </div>
+    </div>
+    <div class="badge">v3.0</div>
+  </div>
+
+<!-- ══ TABS ══ -->
+  <div class="tabs">
+    <button class="tab act-b" id="tS" onclick="go('s')">
+      <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>스케일
+    </button>
+    <button class="tab" id="tH" onclick="go('h')">
+      <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/><path d="M7 8h2v3H7zM11 8h2v3h-2zM15 8h2v3h-2z"/></svg>HEX<br>변환
+    </button>
+    <button class="tab" id="tR" onclick="go('r')">
+      <svg viewBox="0 0 24 24"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>RTD
+    </button>
+  </div>
+  <div class="tabs2">
+    <button class="tab" id="tE" onclick="go('e')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>전류·NFB
+    </button>
+    <button class="tab" id="tF" onclick="go('f')">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke-dasharray="4 2"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>유량<br>적산
+    </button>
+    <button class="tab" id="tV" onclick="go('v')">
+      <svg viewBox="0 0 24 24"><path d="M12 22V12M12 12C12 6.48 7.52 2 2 2"/><path d="M12 12c0-5.52 4.48-10 10-10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12H5M19 12h3"/></svg>압력<br>변환
+    </button>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL 1 · 스케일 변환
+  ══════════════════════════════ -->
+  <div class="pnl on" id="pS">
+    <div class="card">
+      <div class="card-t">입력 신호 범위</div>
+      <div class="row">
+        <div class="grp"><label>신호 최소</label>
+          <div class="iw"><button class="pm" onclick="ts('sMin','cS')">±</button><input type="number" id="sMin" value="4" inputmode="decimal" oninput="cS()"></div></div>
+        <div class="grp"><label>신호 최대</label>
+          <div class="iw"><button class="pm" onclick="ts('sMax','cS')">±</button><input type="number" id="sMax" value="20" inputmode="decimal" oninput="cS()"></div></div>
+      </div>
+      <div class="div"></div>
+      <div class="card-t">출력 스케일 범위</div>
+      <div class="row">
+        <div class="grp"><label>스케일 최소</label>
+          <div class="iw"><button class="pm" onclick="ts('oMin','cS')">±</button><input type="number" id="oMin" value="0" inputmode="decimal" oninput="cS()"></div></div>
+        <div class="grp"><label>스케일 최대</label>
+          <div class="iw"><button class="pm" onclick="ts('oMax','cS')">±</button><input type="number" id="oMax" value="100" inputmode="decimal" oninput="cS()"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t">신호 → 스케일 변환</div>
+      <div class="grp"><label>현재 신호값</label>
+        <div class="iw"><button class="pm" onclick="ts('sigIn','cS')">±</button><input type="number" id="sigIn" value="8" inputmode="decimal" step="0.01" oninput="cS()"></div>
+      </div>
+      <div class="res b"><div class="res-in">
+        <div class="res-lbl">환산 값</div>
+        <div class="res-val b" id="sVal">25.00</div>
+        <div class="res-unit" id="sUnit">—</div>
+      </div></div>
+      <div class="prog">
+        <div class="prog-tr"><div class="prog-fi b" id="sProg" style="width:25%"></div></div>
+        <div class="prog-lbls"><span id="sPL">0</span><span id="sPR">100</span></div>
+      </div>
+      <div class="det">
+        <div class="det-i"><div class="v" id="sPct">25.0%</div><div class="l">퍼센트</div></div>
+        <div class="det-i"><div class="v" id="sSpn">16.0</div><div class="l">신호 스팬</div></div>
+      </div>
+      <button class="tog" onclick="togRev()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+        스케일 → 신호 역변환
+      </button>
+    </div>
+
+    <div class="card" id="revCard" style="display:none">
+      <div class="card-t">스케일 → 신호 역변환</div>
+      <div class="grp"><label>스케일 값 입력</label>
+        <div class="iw"><button class="pm" onclick="ts('revIn','cR2')">±</button><input type="number" id="revIn" value="50" inputmode="decimal" step="0.01" oninput="cR2()"></div>
+      </div>
+      <div class="res b"><div class="res-in">
+        <div class="res-lbl">환산 신호값</div>
+        <div class="res-val b" id="revVal">12.00</div>
+        <div class="res-unit">—</div>
+      </div></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL 2 · RTD 온도
+  ══════════════════════════════ -->
+  <div class="pnl" id="pR">
+    <div class="card">
+      <div class="card-t o">RTD 타입</div>
+      <div class="pills">
+        <div class="pill on" onclick="setRT('pt100',this)">PT100</div>
+        <div class="pill" onclick="setRT('pt1000',this)">PT1000</div>
+        <div class="pill" onclick="setRT('jpt100',this)">JPT100</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t o">저항 → 온도</div>
+      <div class="grp"><label>저항값 입력</label>
+        <div class="iw o"><button class="pm o" onclick="ts('rIn','cRT')">±</button>
+          <input class="big" type="number" id="rIn" value="100" inputmode="decimal" step="0.01" oninput="cRT()">
+          <span class="unit" style="color:var(--orange)">Ω</span></div>
+      </div>
+      <div class="res o"><div class="res-in">
+        <div class="res-lbl">온도</div>
+        <div class="res-val o" id="rtVal">0.00</div>
+        <div class="res-unit">°C</div>
+      </div></div>
+      <div id="rtErr" class="err" style="display:none"></div>
+      <div class="det">
+        <div class="det-i"><div class="v" id="rtF">32.0°F</div><div class="l">화씨</div></div>
+        <div class="det-i"><div class="v" id="rtK">273.2K</div><div class="l">절대온도</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t o">온도 → 저항</div>
+      <div class="grp"><label>온도 입력</label>
+        <div class="iw o"><button class="pm o" onclick="ts('tIn','cTR')">±</button>
+          <input class="big" type="number" id="tIn" value="0" inputmode="decimal" step="0.1" oninput="cTR()">
+          <span class="unit" style="color:var(--orange)">°C</span></div>
+      </div>
+      <div class="res o"><div class="res-in">
+        <div class="res-lbl">저항값</div>
+        <div class="res-val o" id="trVal">100.00</div>
+        <div class="res-unit">Ω</div>
+      </div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-t o">참조 테이블 · <span id="tblT">PT100</span></div>
+      <div class="rtbl" id="rtTbl"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════
+       PANEL 3 · 전류 계산 + NFB + EOCR
+  ══════════════════════════════ -->
+  <div class="pnl" id="pE">
+
+    <!-- 부하 종류 -->
+    <div class="card">
+      <div class="card-t g">부하 종류</div>
+      <div class="sel-row" id="phaseRow">
+        <div class="sel-btn on-g" onclick="selPhase('1',this)">단상 1φ</div>
+        <div class="sel-btn" onclick="selPhase('3',this)">삼상 3φ</div>
+      </div>
+
+      <div class="card-t g">전압 선택</div>
+      <div class="sel-row" id="voltRow">
+        <div class="sel-btn" onclick="selVolt('110',this)">110V</div>
+        <div class="sel-btn on-g" onclick="selVolt('220',this)">220V</div>
+        <div class="sel-btn" onclick="selVolt('380',this)">380V</div>
+        <div class="sel-btn" onclick="selVolt('440',this)">440V</div>
+        <div class="sel-btn" onclick="selVolt('660',this)">660V</div>
+      </div>
+      <div class="grp" style="margin-top:4px"><label>직접 입력 (V)</label>
+        <div class="iw g"><input type="number" id="voltIn" value="220" inputmode="decimal" oninput="onVoltInput()">
+          <span class="unit" style="color:var(--green)">V</span></div>
+      </div>
+    </div>
+
+    <!-- 용량 입력 -->
+    <div class="card">
+      <div class="card-t g">용량 입력</div>
+      <div class="sel-row" id="unitRow">
+        <div class="sel-btn on-g" onclick="selUnit('kw',this)">kW</div>
+        <div class="sel-btn" onclick="selUnit('hp',this)">HP (마력)</div>
+      </div>
+      <div class="grp"><label id="pwrLabel">용량 (kW)</label>
+        <div class="iw g">
+          <input type="number" id="pwrIn" value="3.7" inputmode="decimal" step="0.1" oninput="cE()">
+          <span class="unit" id="pwrUnit" style="color:var(--green)">kW</span>
+        </div>
+      </div>
+      <div id="hpConv" style="display:none;margin-top:8px">
+        <div class="note">⚡ <b id="hpConvTxt">3.7 HP = 2.76 kW</b></div>
+      </div>
+
+      <div class="div"></div>
+
+      <div class="row">
+        <div class="grp"><label>역률 cos φ</label>
+          <div class="iw g"><input type="number" id="pfIn" value="0.85" inputmode="decimal" step="0.01" min="0.1" max="1" oninput="cE()">
+          </div>
+        </div>
+        <div class="grp"><label>효율 η</label>
+          <div class="iw g"><input type="number" id="effIn" value="0.90" inputmode="decimal" step="0.01" min="0.1" max="1" oninput="cE()">
+          </div>
+        </div>
+      </div>
+      <div class="note">💡 일반 모터: 역률 0.80~0.85 / 효율 0.85~0.95</div>
+    </div>
+
+    <!-- 계산 결과 -->
+    <div class="card">
+      <div class="card-t g">정격 전류 계산 결과</div>
+      <div class="res g"><div class="res-in">
+        <div class="res-lbl">정격 전류</div>
+        <div class="res-val g" id="eVal">—</div>
+        <div class="res-unit">A (암페어)</div>
+        <div class="res-sub" id="eFormula">—</div>
+      </div></div>
+
+      <div class="det d3" style="margin-top:14px">
+        <div class="det-i"><div class="v g" id="eKw">—</div><div class="l">kW</div></div>
+        <div class="det-i"><div class="v g" id="eVolt">220V</div><div class="l">전압</div></div>
+        <div class="det-i"><div class="v g" id="ePhase">1φ</div><div class="l">상</div></div>
+      </div>
+    </div>
+
+    <!-- NFB 추천 -->
+    <div class="card">
+      <div class="card-t g">NFB 차단기 추천 용량</div>
+      <div class="note" style="margin-bottom:12px">정격전류 × 1.25 ~ 1.5배 → 표준 규격으로 올림</div>
+      <div class="nfb-box">
+        <div>
+          <div class="nfb-label">추천 NFB</div>
+          <div style="font-size:11px;color:var(--text3);margin-top:2px" id="nfbRange">—</div>
+        </div>
+        <div class="nfb-val" id="nfbVal">— A</div>
+      </div>
+      <div class="det" style="margin-top:10px">
+        <div class="det-i"><div class="v" id="nfbMin">—</div><div class="l">×1.25 최소</div></div>
+        <div class="det-i"><div class="v" id="nfbMax">—</div><div class="l">×1.5 최대</div></div>
+      </div>
+    </div>
+
+    <!-- EOCR 설정값 -->
+    <div class="card">
+      <div class="card-t p">EOCR 설정값 추천</div>
+      <div class="note" style="margin-bottom:12px">
+        <b>EOCR(전자식 과전류 계전기)</b> 설정 기준:<br>
+        • 과전류 트립: 정격전류 × 1.05~1.2배<br>
+        • 결상 감지: 정격전류 × 0.5배 이하<br>
+        • 트립 시간: 기동전류 감안 5~15초
+      </div>
+
+      <div class="eocr-grid" id="eocrGrid">
+        <div class="eocr-item ok">
+          <div class="ev ok" id="eocrSet">— A</div>
+          <div class="el">과전류 설정값</div>
+          <div class="etip">정격 × 1.1~1.2</div>
+        </div>
+        <div class="eocr-item warn">
+          <div class="ev warn" id="eocrMin">— A</div>
+          <div class="el">최소 설정 (×1.05)</div>
+          <div class="etip">민감하게 보호</div>
+        </div>
+        <div class="eocr-item hi">
+          <div class="ev red" id="eocrMax">— A</div>
+          <div class="el">최대 설정 (×1.25)</div>
+          <div class="etip">기동전류 여유</div>
+        </div>
+        <div class="eocr-item" style="border-color:rgba(192,132,252,.35)">
+          <div class="ev p" id="eocrPhase">— A</div>
+          <div class="el">결상 감지 기준</div>
+          <div class="etip">정격 × 0.5 이하</div>
+        </div>
+      </div>
+
+      <div class="div"></div>
+      <div class="card-t p">트립 시간 설정</div>
+      <div class="det d3">
+        <div class="det-i"><div class="v p">5s</div><div class="l">경부하</div></div>
+        <div class="det-i"><div class="v p">10s</div><div class="l">일반 (권장)</div></div>
+        <div class="det-i"><div class="v p">15s</div><div class="l">고관성 부하</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">
+        ⚠️ <b>기동전류</b>는 정격의 5~7배 순간 발생 → 트립 시간은 기동 완료 후 보호되도록 설정
+      </div>
+    </div>
+
+  </div><!-- /pE -->
+
+  <!-- ══════════════════════════════
+       PANEL 4 · 유량 적산 계산
+  ══════════════════════════════ -->
+  <div class="pnl" id="pF">
+
+    <div class="card">
+      <div class="card-t c">유량 단위 선택</div>
+      <div class="sel-row" id="flowUnitRow">
+        <div class="sel-btn on-c" onclick="selFlowUnit('m3h',this)">m³/h</div>
+        <div class="sel-btn" onclick="selFlowUnit('lpm',this)">L/min</div>
+        <div class="sel-btn" onclick="selFlowUnit('lph',this)">L/h</div>
+        <div class="sel-btn" onclick="selFlowUnit('lps',this)">L/s</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t c">순간 유량 입력</div>
+      <div class="grp"><label id="flowLabel">순간 유량 (m³/h)</label>
+        <div class="iw" style="border-color:var(--border2);" id="flowIw">
+          <input type="number" id="flowIn" value="10" inputmode="decimal" step="0.1" oninput="cF()">
+          <span class="unit" style="color:var(--cyan)" id="flowUnitLabel">m³/h</span>
+        </div>
+      </div>
+      <div class="div"></div>
+      <div class="card-t c">측정 시간 (가동 시간)</div>
+      <div class="row">
+        <div class="grp"><label>가동 시간 (h/일)</label>
+          <div class="iw">
+            <input type="number" id="runHour" value="24" inputmode="decimal" step="0.5" oninput="cF()">
+            <span class="unit" style="color:var(--cyan)">h</span>
+          </div>
+        </div>
+        <div class="grp"><label>가동 일수 (일/월)</label>
+          <div class="iw">
+            <input type="number" id="runDay" value="30" inputmode="decimal" step="1" oninput="cF()">
+            <span class="unit" style="color:var(--cyan)">일</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t c">적산량 계산 결과</div>
+      <div class="res c"><div class="res-in">
+        <div class="res-lbl">시간당 적산량</div>
+        <div class="res-val c" id="fHour">—</div>
+        <div class="res-unit" id="fHourUnit">m³/h</div>
+      </div></div>
+
+      <div class="det d3" style="margin-top:12px">
+        <div class="det-i"><div class="v" style="color:var(--cyan)" id="fDay">—</div><div class="l">일일 적산</div></div>
+        <div class="det-i"><div class="v" style="color:var(--cyan)" id="fMonth">—</div><div class="l">월간 적산</div></div>
+        <div class="det-i"><div class="v" style="color:var(--cyan)" id="fYear">—</div><div class="l">연간 적산</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-t c">단위 변환 참조</div>
+      <div class="det" style="margin-top:0">
+        <div class="det-i"><div class="v" style="color:var(--cyan);font-size:13px" id="fToM3h">—</div><div class="l">→ m³/h</div></div>
+        <div class="det-i"><div class="v" style="color:var(--cyan);font-size:13px" id="fToLpm">—</div><div class="l">→ L/min</div></div>
+        <div class="det-i"><div class="v" style="color:var(--cyan);font-size:13px" id="fToLph">—</div><div class="l">→ L/h</div></div>
+        <div class="det-i"><div class="v" style="color:var(--cyan);font-size:13px" id="fToLps">—</div><div class="l">→ L/s</div></div>
+      </div>
+      <div class="note" style="margin-top:10px">
+        💧 1 m³/h = 1000 L/h = 16.667 L/min = 0.278 L/s
+      </div>
+    </div>
+
+  </div><!-- /pF -->
+
+  <!-- ══════════════════════════════
+       PANEL 5 · HEX ↔ DEC ↔ BIN 변환
+  ══════════════════════════════ -->
+  <div class="pnl" id="pH">
+
+    <div class="card">
+      <div class="card-t y">입력 방식 선택</div>
+      <div class="sel-row" id="hexSrcRow">
+        <div class="sel-btn on-y" onclick="selHexSrc('hex',this)">HEX 입력</div>
+        <div class="sel-btn" onclick="selHexSrc('dec',this)">DEC 입력</div>
+        <div class="sel-btn" onclick="selHexSrc('bin',this)">BIN 입력</div>
+      </div>
+    </div>
+
+    <!-- HEX 입력 -->
+    <div class="card" id="hexInputCard">
+      <div class="card-t y">16진수 (Hex) 입력</div>
+      <div class="grp"><label>Hex 값 (예: FF, 1A2B, 0x3C)</label>
+        <div class="iw" style="border-color:rgba(250,204,21,.4)">
+          <input type="text" id="hexIn" value="FF" inputmode="text"
+            oninput="cH('hex')" placeholder="예) 1A2B"
+            style="text-transform:uppercase;font-size:20px;letter-spacing:2px">
+          <span class="unit" style="color:var(--yellow)">HEX</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEC 입력 -->
+    <div class="card" id="decInputCard" style="display:none">
+      <div class="card-t y">10진수 (Decimal) 입력</div>
+      <div class="grp"><label>Decimal 값 (0 ~ 4294967295)</label>
+        <div class="iw" style="border-color:rgba(250,204,21,.4)">
+          <input type="number" id="decIn" value="255" inputmode="decimal"
+            oninput="cH('dec')" min="0" max="4294967295">
+          <span class="unit" style="color:var(--yellow)">DEC</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIN 입력 -->
+    <div class="card" id="binInputCard" style="display:none">
+      <div class="card-t y">2진수 (Binary) 입력</div>
+      <div class="grp"><label>Binary 값 (0과 1만 입력)</label>
+        <div class="iw" style="border-color:rgba(250,204,21,.4)">
+          <input type="text" id="binIn" value="11111111" inputmode="text"
+            oninput="cH('bin')" placeholder="예) 10110100">
+          <span class="unit" style="color:var(--yellow)">BIN</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 변환 결과 -->
+    <div class="card">
+      <div class="card-t y">변환 결과</div>
+      <div class="det" style="margin-top:0;gap:8px">
+        <div class="det-i" style="border-color:rgba(250,204,21,.25)">
+          <div class="v" style="color:var(--yellow);font-size:20px;letter-spacing:1px" id="rHex">FF</div>
+          <div class="l">HEX (16진수)</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(250,204,21,.25)">
+          <div class="v" style="color:var(--yellow);font-size:20px" id="rDec">255</div>
+          <div class="l">DEC (10진수)</div>
+        </div>
+      </div>
+      <div class="det-i" style="margin-top:8px;border-color:rgba(250,204,21,.25);background:var(--bg);border:1px solid rgba(250,204,21,.25);border-radius:var(--rsm);padding:12px 10px">
+        <div class="v" style="color:var(--yellow);font-size:13px;letter-spacing:3px;word-break:break-all;font-family:'DM Mono',monospace" id="rBin">1111 1111</div>
+        <div class="l" style="font-size:9px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:1.2px;font-weight:600">BIN (2진수)</div>
+      </div>
+    </div>
+
+    <!-- 비트 맵 -->
+    <div class="card">
+      <div class="card-t y">비트 맵 (Bit Map)</div>
+      <div class="grp" style="margin-bottom:10px"><label>비트 폭 선택</label>
+        <div class="sel-row" id="bitWidthRow" style="margin-bottom:0">
+          <div class="sel-btn" onclick="selBitWidth(8,this)">8 bit</div>
+          <div class="sel-btn on-y" onclick="selBitWidth(16,this)">16 bit</div>
+          <div class="sel-btn" onclick="selBitWidth(32,this)">32 bit</div>
+        </div>
+      </div>
+      <div id="bitMap" style="margin-top:8px"></div>
+      <div class="note" style="margin-top:10px">
+        🟡 <b>켜진 비트</b>(1) / ⬛ <b>꺼진 비트</b>(0) · 터치하면 비트 번호 확인
+      </div>
+    </div>
+
+    <!-- 자주 쓰는 HEX 참조 -->
+    <div class="card">
+      <div class="card-t y">자주 쓰는 값 참조</div>
+      <div class="rtbl" style="grid-template-columns:repeat(3,1fr)">
+        <div class="th" style="background:var(--yellow-dim);color:var(--yellow)">HEX</div>
+        <div class="th" style="background:var(--yellow-dim);color:var(--yellow)">DEC</div>
+        <div class="th" style="background:var(--yellow-dim);color:var(--yellow)">설명</div>
+        <div class="td">0x00</div><div class="td">0</div><div class="td">모두 OFF</div>
+        <div class="td">0xFF</div><div class="td">255</div><div class="td">8bit 전체 ON</div>
+        <div class="td">0x0F</div><div class="td">15</div><div class="td">하위 4bit ON</div>
+        <div class="td">0xF0</div><div class="td">240</div><div class="td">상위 4bit ON</div>
+        <div class="td">0x55</div><div class="td">85</div><div class="td">짝수 bit ON</div>
+        <div class="td">0xAA</div><div class="td">170</div><div class="td">홀수 bit ON</div>
+        <div class="td">0xFFFF</div><div class="td">65535</div><div class="td">16bit 전체</div>
+        <div class="td">0x7FFF</div><div class="td">32767</div><div class="td">INT16 최대</div>
+      </div>
+    </div>
+
+
+    <!-- PLC 데이터 타입 참조표 -->
+    <div class="card">
+      <div class="card-t y">PLC 데이터 타입 참조</div>
+      <div style="overflow-x:auto">
+        <table id="dtTable" style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px">
+          <thead>
+            <tr>
+              <th style="background:var(--yellow-dim);color:var(--yellow);padding:7px 6px;text-align:left;border-radius:5px 0 0 0;font-size:10px;letter-spacing:1px">TYPE</th>
+              <th style="background:var(--yellow-dim);color:var(--yellow);padding:7px 4px;text-align:center;font-size:10px">BIT</th>
+              <th style="background:var(--yellow-dim);color:var(--yellow);padding:7px 4px;text-align:right;font-size:10px">MIN</th>
+              <th style="background:var(--yellow-dim);color:var(--yellow);padding:7px 4px;text-align:right;font-size:10px">MAX</th>
+              <th style="background:var(--yellow-dim);color:var(--yellow);padding:7px 6px;text-align:right;border-radius:0 5px 0 0;font-size:10px">HEX 범위</th>
+            </tr>
+          </thead>
+          <tbody id="dtBody"></tbody>
+        </table>
+      </div>
+      <div class="note" style="margin-top:10px">
+        💡 <b>REAL/LREAL</b>은 IEEE 754 부동소수점 · 유효숫자: REAL=7자리, LREAL=15자리
+      </div>
+    </div>
+
+  </div><!-- /pH -->
+
+  <!-- ══════════════════════════════
+       PANEL 6 · 압력 변환
+  ══════════════════════════════ -->
+  <div class="pnl" id="pV">
+
+    <!-- 입력값 + 단위 선택 -->
+    <div class="card">
+      <div class="card-t pk">입력값</div>
+      <div class="grp" style="margin-bottom:14px">
+        <label>압력값 입력</label>
+        <div class="iw" style="border-color:rgba(244,114,182,.4)">
+          <button class="pm" onclick="ts('presIn','cV')" style="border-color:rgba(244,114,182,.3)">±</button>
+          <input type="number" id="presIn" value="1" inputmode="decimal" step="any" oninput="cV()" style="font-size:26px;padding:14px 10px;font-weight:600">
+        </div>
+      </div>
+      <div class="card-t pk">입력 단위</div>
+      <div id="presUnitRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">
+        <div class="sel-btn" onclick="selPU('pa',this)">Pa</div>
+        <div class="sel-btn" onclick="selPU('kpa',this)">kPa</div>
+        <div class="sel-btn" onclick="selPU('mpa',this)">MPa</div>
+        <div class="sel-btn on-pk" onclick="selPU('bar',this)">bar</div>
+        <div class="sel-btn" onclick="selPU('mbar',this)">mbar</div>
+        <div class="sel-btn" onclick="selPU('psi',this)">psi</div>
+        <div class="sel-btn" onclick="selPU('kgcm2',this)">kgf/cm²</div>
+        <div class="sel-btn" onclick="selPU('atm',this)">atm</div>
+        <div class="sel-btn" onclick="selPU('mmhg',this)">mmHg</div>
+        <div class="sel-btn" onclick="selPU('inhg',this)">inHg</div>
+        <div class="sel-btn" onclick="selPU('torr',this)">Torr</div>
+        <div class="sel-btn" onclick="selPU('mmh2o',this)">mmH₂O</div>
+      </div>
+    </div>
+
+    <!-- 변환 결과 -->
+    <div class="card">
+      <div class="card-t pk">변환 결과</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px" id="presResults">
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_pa">
+          <div class="v" style="color:var(--pink);font-size:14px;word-break:break-all" id="vPa">—</div>
+          <div class="l">Pa</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_kpa">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vKpa">—</div>
+          <div class="l">kPa</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_mpa">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vMpa">—</div>
+          <div class="l">MPa</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_bar">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vBar">—</div>
+          <div class="l">bar</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_mbar">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vMbar">—</div>
+          <div class="l">mbar</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_psi">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vPsi">—</div>
+          <div class="l">psi</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_kgcm2">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vKgcm2">—</div>
+          <div class="l">kgf/cm²</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_atm">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vAtm">—</div>
+          <div class="l">atm</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_mmhg">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vMmhg">—</div>
+          <div class="l">mmHg</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_inhg">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vInhg">—</div>
+          <div class="l">inHg</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_torr">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vTorr">—</div>
+          <div class="l">Torr</div>
+        </div>
+        <div class="det-i" style="border-color:rgba(244,114,182,.3)" id="pr_mmh2o">
+          <div class="v" style="color:var(--pink);font-size:14px" id="vMmh2o">—</div>
+          <div class="l">mmH₂O</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 단위 변환 참조 -->
+    <div class="card">
+      <div class="card-t pk">단위 환산 기준값 (1 bar 기준)</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px">
+          <thead>
+            <tr>
+              <th style="background:var(--pink-dim);color:var(--pink);padding:7px 8px;text-align:left;border-radius:5px 0 0 0;font-size:10px">단위</th>
+              <th style="background:var(--pink-dim);color:var(--pink);padding:7px 8px;text-align:right;border-radius:0 5px 0 0;font-size:10px">= 1 bar</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">Pa</td><td style="padding:6px 8px;text-align:right;color:var(--text)">100,000</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">kPa</td><td style="padding:6px 8px;text-align:right;color:var(--text)">100</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">MPa</td><td style="padding:6px 8px;text-align:right;color:var(--text)">0.1</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">psi</td><td style="padding:6px 8px;text-align:right;color:var(--text)">14.5038</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">kgf/cm²</td><td style="padding:6px 8px;text-align:right;color:var(--text)">1.01972</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">atm</td><td style="padding:6px 8px;text-align:right;color:var(--text)">0.986923</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">mmHg</td><td style="padding:6px 8px;text-align:right;color:var(--text)">750.062</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">inHg</td><td style="padding:6px 8px;text-align:right;color:var(--text)">29.5300</td></tr>
+            <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 8px;color:var(--text2)">Torr</td><td style="padding:6px 8px;text-align:right;color:var(--text)">750.062</td></tr>
+            <tr><td style="padding:6px 8px;color:var(--text2)">mmH₂O</td><td style="padding:6px 8px;text-align:right;color:var(--text)">10,197.2</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /pV -->
+</div>
+
+</div><!-- /app -->
+
+<div class="install-bar" id="installBar">
+  <span>📲 홈 화면에 추가하기</span>
+  <div style="display:flex;gap:8px;align-items:center">
+    <button class="install-btn" id="installBtn">설치</button>
+    <button class="install-close" id="installClose">✕</button>
+  </div>
+</div>
+
+<script>
+
+/* ══ TAB ══ */
+function go(t){
+  const map={'s':'act-b','r':'act-o','e':'act-g','f':'act-c','h':'act-y','v':'act-p'};
+  ['s','r','e','f','h','v'].forEach(x=>{
+    document.getElementById('t'+x.toUpperCase()).className='tab'+(t===x?' '+map[x]:'');
+    document.getElementById('p'+x.toUpperCase()).className='pnl'+(t===x?' on':'');
+  });
+}
+
+/* ══ ± 버튼 ══ */
+function ts(id,fn){
+  const el=document.getElementById(id);
+  const v=parseFloat(el.value);
+  el.value=(!isNaN(v)?-v:0).toString();
+  const btn=el.closest('.iw').querySelector('.pm');
+  btn.classList.add('flash');setTimeout(()=>btn.classList.remove('flash'),150);
+  if(fn==='cS')cS();else if(fn==='cR2')cR2();else if(fn==='cRT')cRT();else if(fn==='cTR')cTR();
+  else if(fn==='cV')cV();
+}
+
+/* ══ SCALE ══ */
+function cS(){
+  const lo=g('sMin'),hi=g('sMax'),oLo=g('oMin'),oHi=g('oMax'),cur=g('sigIn');
+  if([lo,hi,oLo,oHi,cur].some(isNaN))return;
+  const sp=hi-lo,r=sp?(cur-lo)/sp:0,v=oLo+r*(oHi-oLo),pct=r*100;
+  s('sVal',v.toFixed(2));s('sPct',pct.toFixed(1)+'%');s('sSpn',sp.toFixed(1));
+  document.getElementById('sProg').style.width=Math.max(0,Math.min(100,pct))+'%';
+  s('sPL',oLo);s('sPR',oHi);
+}
+function cR2(){
+  const lo=g('sMin'),hi=g('sMax'),oLo=g('oMin'),oHi=g('oMax'),sv=g('revIn');
+  if([lo,hi,oLo,oHi,sv].some(isNaN))return;
+  const sp=oHi-oLo,r=sp?(sv-oLo)/sp:0;
+  s('revVal',(lo+r*(hi-lo)).toFixed(2));
+}
+let revOn=false;
+function togRev(){revOn=!revOn;document.getElementById('revCard').style.display=revOn?'block':'none';if(revOn)cR2()}
+
+/* ══ RTD ══ */
+const RC={
+  pt100:{R0:100,A:3.9083e-3,B:-5.775e-7,C:-4.183e-12},
+  pt1000:{R0:1000,A:3.9083e-3,B:-5.775e-7,C:-4.183e-12},
+  jpt100:{R0:100,A:3.9739e-3,B:-5.870e-7,C:-4.4e-12}
+};
+let rt='pt100';
+function setRT(t,el){
+  rt=t;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('on'));
+  el.classList.add('on');s('tblT',t.toUpperCase());cRT();cTR();bTbl();
+}
+function r2t(R){
+  const{R0,A,B}=RC[rt];
+  if(R>=R0){const d=A*A-4*B*(1-R/R0);if(d<0)return null;return(-A+Math.sqrt(d))/(2*B)}
+  let t=(R/R0-1)/A;
+  for(let i=0;i<30;i++){
+    const{C:Cc}=RC[rt];
+    const Rc=R0*(1+A*t+B*t*t+Cc*(t-100)*t*t*t);
+    const dR=R0*(A+2*B*t+Cc*(4*t*t*t-300*t*t));
+    const e=Rc-R;t-=e/dR;if(Math.abs(e)<1e-5)break;
+  }
+  return t;
+}
+function t2r(T){
+  const{R0,A,B,C:Cc}=RC[rt];
+  return T>=0?R0*(1+A*T+B*T*T):R0*(1+A*T+B*T*T+Cc*(T-100)*T*T*T);
+}
+function cRT(){
+  const R=g('rIn'),el=document.getElementById('rtErr');if(isNaN(R))return;
+  const T=r2t(R);
+  if(T===null||T<-200||T>850){
+    s('rtVal','---');el.textContent='범위 초과 (-200°C ~ 850°C)';el.style.display='block';
+    s('rtF','---');s('rtK','---');return;
+  }
+  el.style.display='none';
+  s('rtVal',T.toFixed(2));s('rtF',(T*9/5+32).toFixed(1)+'°F');s('rtK',(T+273.15).toFixed(1)+'K');
+}
+function cTR(){const T=g('tIn');if(isNaN(T))return;s('trVal',t2r(T).toFixed(2))}
+function bTbl(){
+  const ts=[-50,0,50,100,150,200,250,300],el=document.getElementById('rtTbl');
+  el.innerHTML='<div class="th">°C</div><div class="th">Ω</div><div class="th">°C</div><div class="th">Ω</div>';
+  for(let i=0;i<ts.length;i+=2)
+    el.innerHTML+=`<div class="td">${ts[i]}</div><div class="td">${t2r(ts[i]).toFixed(2)}</div><div class="td">${ts[i+1]}</div><div class="td">${t2r(ts[i+1]).toFixed(2)}</div>`;
+}
+
+/* ══ CURRENT / NFB / EOCR ══ */
+let phase='1', voltVal=220, pwrUnit='kw';
+
+function selPhase(v,el){
+  phase=v;
+  document.querySelectorAll('#phaseRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-g';
+  cE();
+}
+function selVolt(v,el){
+  voltVal=parseFloat(v);
+  document.getElementById('voltIn').value=v;
+  document.querySelectorAll('#voltRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-g';
+  cE();
+}
+function onVoltInput(){
+  voltVal=parseFloat(document.getElementById('voltIn').value)||0;
+  document.querySelectorAll('#voltRow .sel-btn').forEach(b=>b.className='sel-btn');
+  cE();
+}
+function selUnit(u,el){
+  pwrUnit=u;
+  document.querySelectorAll('#unitRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-g';
+  document.getElementById('pwrLabel').textContent=u==='kw'?'용량 (kW)':'용량 (HP 마력)';
+  document.getElementById('pwrUnit').textContent=u==='kw'?'kW':'HP';
+  document.getElementById('hpConv').style.display=u==='hp'?'block':'none';
+  cE();
+}
+
+function cE(){
+  const rawPwr=parseFloat(document.getElementById('pwrIn').value);
+  const pf=parseFloat(document.getElementById('pfIn').value);
+  const eff=parseFloat(document.getElementById('effIn').value);
+  if(isNaN(rawPwr)||isNaN(pf)||isNaN(eff)||voltVal<=0)return;
+
+  // HP → kW 변환
+  const kw = pwrUnit==='hp' ? rawPwr*0.7457 : rawPwr;
+  if(pwrUnit==='hp'){
+    document.getElementById('hpConvTxt').textContent=
+      rawPwr.toFixed(2)+' HP = '+kw.toFixed(3)+' kW';
+  }
+
+  // 전류 계산
+  // 단상: I = P / (V × cosφ × η)
+  // 삼상: I = P / (√3 × V × cosφ × η)
+  const P = kw * 1000;
+  const I = phase==='1'
+    ? P / (voltVal * pf * eff)
+    : P / (Math.sqrt(3) * voltVal * pf * eff);
+
+  // 결과 표시
+  s('eVal', I.toFixed(2));
+  s('eKw', kw.toFixed(2)+' kW');
+  s('eVolt', voltVal+'V');
+  s('ePhase', phase==='1'?'단상 1φ':'삼상 3φ');
+
+  const formula = phase==='1'
+    ? `P / (V×cosφ×η) = ${(P/1000).toFixed(2)}kW / (${voltVal}×${pf}×${eff})`
+    : `P / (√3×V×cosφ×η) = ${(P/1000).toFixed(2)}kW / (1.732×${voltVal}×${pf}×${eff})`;
+  s('eFormula', formula);
+
+  // NFB 표준 용량 리스트
+  const NFB_STD=[5,10,15,20,30,40,50,60,75,100,125,150,175,200,225,250,300,350,400,500,600,800,1000];
+  const minA = I*1.25, maxA = I*1.5;
+  s('nfbMin', minA.toFixed(1)+'A');
+  s('nfbMax', maxA.toFixed(1)+'A');
+  // 표준 규격 중 minA 이상 첫번째
+  const rec = NFB_STD.find(n=>n>=minA) || NFB_STD[NFB_STD.length-1];
+  s('nfbVal', rec+' A');
+  s('nfbRange', minA.toFixed(1)+'A ~ '+maxA.toFixed(1)+'A 범위 → '+rec+'A 선정');
+
+  // EOCR
+  s('eocrSet',  (I*1.15).toFixed(2)+' A');
+  s('eocrMin',  (I*1.05).toFixed(2)+' A');
+  s('eocrMax',  (I*1.25).toFixed(2)+' A');
+  s('eocrPhase',(I*0.50).toFixed(2)+' A');
+}
+
+
+/* ══ FLOW CALC ══ */
+let flowUnit='m3h';
+const FLOW_LABELS={'m3h':'m³/h','lpm':'L/min','lph':'L/h','lps':'L/s'};
+
+function selFlowUnit(u,el){
+  flowUnit=u;
+  document.querySelectorAll('#flowUnitRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-c';
+  document.getElementById('flowLabel').textContent='순간 유량 ('+FLOW_LABELS[u]+')';
+  document.getElementById('flowUnitLabel').textContent=FLOW_LABELS[u];
+  cF();
+}
+
+function toM3h(v,unit){
+  if(unit==='m3h') return v;
+  if(unit==='lpm') return v*60/1000;
+  if(unit==='lph') return v/1000;
+  if(unit==='lps') return v*3.6;
+  return v;
+}
+
+function cF(){
+  const raw=parseFloat(document.getElementById('flowIn').value);
+  const rh=parseFloat(document.getElementById('runHour').value);
+  const rd=parseFloat(document.getElementById('runDay').value);
+  if(isNaN(raw)||isNaN(rh)||isNaN(rd)) return;
+
+  const m3h = toM3h(raw, flowUnit);
+  const perHour = m3h;
+  const perDay  = m3h * rh;
+  const perMonth= perDay * rd;
+  const perYear = perDay * 365;
+
+  const fmt=(v)=> v>=1000 ? (v/1000).toFixed(3)+' k' : v.toFixed(3);
+
+  s('fHour',  perHour.toFixed(3));
+  s('fHourUnit', 'm³/h');
+  s('fDay',   fmt(perDay)+'m³');
+  s('fMonth', fmt(perMonth)+'m³');
+  s('fYear',  fmt(perYear)+'m³');
+
+  // unit conversions of instant flow
+  const lph = m3h*1000, lpm=m3h*1000/60, lps=m3h/3.6;
+  s('fToM3h', m3h.toFixed(4)+' m³/h');
+  s('fToLpm',  lpm.toFixed(3)+' L/min');
+  s('fToLph',  lph.toFixed(2)+' L/h');
+  s('fToLps',  lps.toFixed(4)+' L/s');
+}
+
+/* ══ HEX CONVERTER ══ */
+let hexSrc='hex', bitWidth=16, hexNum=255;
+
+function selHexSrc(src,el){
+  hexSrc=src;
+  document.querySelectorAll('#hexSrcRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-y';
+  document.getElementById('hexInputCard').style.display=src==='hex'?'block':'none';
+  document.getElementById('decInputCard').style.display=src==='dec'?'block':'none';
+  document.getElementById('binInputCard').style.display=src==='bin'?'block':'none';
+}
+
+function selBitWidth(w,el){
+  bitWidth=w;
+  document.querySelectorAll('#bitWidthRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-y';
+  renderBitMap();
+}
+
+function cH(src){
+  let n=0,valid=true;
+  if(src==='hex'){
+    const v=document.getElementById('hexIn').value.replace(/^0x/i,'').trim();
+    n=parseInt(v,16);
+    if(isNaN(n)||v===''){valid=false;}
+  } else if(src==='dec'){
+    n=parseInt(document.getElementById('decIn').value);
+    if(isNaN(n)){valid=false;}
+  } else if(src==='bin'){
+    const v=document.getElementById('binIn').value.replace(/\s/g,'');
+    if(!/^[01]+$/.test(v)){valid=false;}
+    else n=parseInt(v,2);
+  }
+  if(!valid){
+    s('rHex','—');s('rDec','—');s('rBin','—');
+    document.getElementById('bitMap').innerHTML='';
+    return;
+  }
+  n=n>>>0; // unsigned 32-bit
+  hexNum=n;
+  s('rHex', '0x'+n.toString(16).toUpperCase().padStart(2,'0'));
+  s('rDec', n.toString(10));
+  const binStr=n.toString(2).padStart(bitWidth,'0');
+  // split into groups of 4
+  s('rBin', binStr.match(/.{1,4}/g).join(' '));
+  renderBitMap();
+}
+
+function renderBitMap(){
+  const n=hexNum;
+  const bits=n.toString(2).padStart(bitWidth,'0');
+  const el=document.getElementById('bitMap');
+
+  let html='<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center">';
+  for(let i=bitWidth-1;i>=0;i--){
+    const on=((n>>i)&1)===1;
+    const bg=on?'rgba(250,204,21,0.85)':'rgba(255,255,255,0.06)';
+    const col=on?'#0f172a':'#64748b';
+    const brd=on?'rgba(250,204,21,0.5)':'rgba(255,255,255,0.08)';
+    html+=`<div onclick="showBit(${i})" style="width:${bitWidth===32?'26px':'32px'};height:${bitWidth===32?'26px':'32px'};background:${bg};border:1px solid ${brd};border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .1s">
+      <span style="font-family:'DM Mono',monospace;font-size:${bitWidth===32?'10px':'12px'};font-weight:700;color:${col}">${on?'1':'0'}</span>
+      <span style="font-family:'DM Mono',monospace;font-size:7px;color:${on?'rgba(15,23,42,.7)':'#475569'}">${i}</span>
+    </div>`;
+  }
+  html+='</div>';
+  el.innerHTML=html;
+}
+
+function showBit(i){
+  const on=((hexNum>>i)&1)===1;
+  // small flash feedback
+  alert('Bit '+i+' : '+(on?'1 (ON)':'0 (OFF)')+' | 값: '+(1<<i));
+}
+
+
+/* ══ DATA TYPE TABLE ══ */
+function buildDtTable(){
+  const types = [
+    {t:'BOOL',   b:1,   signed:false, min:0,             max:1,              hmin:'0x00',         hmax:'0x01',         note:''},
+    {t:'SINT',   b:8,   signed:true,  min:-128,          max:127,            hmin:'0x80',         hmax:'0x7F',         note:''},
+    {t:'USINT',  b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'BYTE',   b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'INT',    b:16,  signed:true,  min:-32768,        max:32767,          hmin:'0x8000',       hmax:'0x7FFF',       note:''},
+    {t:'UINT',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'WORD',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'DINT',   b:32,  signed:true,  min:-2147483648,   max:2147483647,     hmin:'0x80000000',   hmax:'0x7FFFFFFF',   note:''},
+    {t:'UDINT',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'DWORD',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'LINT',   b:64,  signed:true,  min:'-2⁶³',        max:'2⁶³-1',        hmin:'0x8000…',      hmax:'0x7FFF…',      note:''},
+    {t:'ULINT',  b:64,  signed:false, min:0,             max:'2⁶⁴-1',        hmin:'0x0000…',      hmax:'0xFFFF…',      note:''},
+    {t:'REAL',   b:32,  signed:true,  min:'±1.18×10⁻³⁸', max:'±3.40×10³⁸',  hmin:'IEEE754',      hmax:'단정밀도',      note:''},
+    {t:'LREAL',  b:64,  signed:true,  min:'±2.23×10⁻³⁰⁸',max:'±1.80×10³⁰⁸', hmin:'IEEE754',     hmax:'배정밀도',      note:''},
+  ];
+
+  const colors = {
+    1:'rgba(148,163,184,.15)',
+    8:'rgba(56,189,248,.10)',
+    16:'rgba(74,222,128,.10)',
+    32:'rgba(251,146,60,.10)',
+    64:'rgba(192,132,252,.10)',
+  };
+  const tcol = {
+    1:'var(--text2)',8:'var(--blue)',16:'var(--green)',32:'var(--orange)',64:'var(--purple)'
+  };
+
+  let rows='';
+  types.forEach(d=>{
+    const bg=colors[d.b]||'transparent';
+    const c=tcol[d.b]||'var(--text)';
+    rows+=`<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:7px 6px;font-weight:700;color:${c};background:${bg}">${d.t}</td>
+      <td style="padding:7px 4px;text-align:center;color:var(--text3)">${d.b}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.min}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.max}</td>
+      <td style="padding:7px 6px;text-align:right;color:var(--text3);font-size:10px">${d.hmin}~${d.hmax}</td>
+    </tr>`;
+  });
+  document.getElementById('dtBody').innerHTML=rows;
+}
+
+
+/* ══ PRESSURE CALC ══ */
+let presUnit='bar';
+const TO_PA={
+  pa:1, kpa:1e3, mpa:1e6,
+  bar:1e5, mbar:100,
+  psi:6894.757,
+  kgcm2:98066.5,
+  atm:101325,
+  mmhg:133.322,
+  inhg:3386.39,
+  torr:133.322,
+  mmh2o:9.80665
+};
+
+function selPU(u,el){
+  presUnit=u;
+  document.querySelectorAll('#presUnitRow .sel-btn').forEach(b=>b.className='sel-btn');
+  el.className='sel-btn on-pk';
+  cV();
+}
+
+function fmtN(v){
+  if(v===0) return '0';
+  const abs=Math.abs(v);
+  if(abs>=1e9)  return (v/1e9).toFixed(4)+' G';
+  if(abs>=1e6)  return (v/1e6).toFixed(4)+' M';
+  if(abs>=1e3)  return (v/1e3).toFixed(4)+' k';
+  if(abs>=1)    return v.toFixed(4);
+  if(abs>=0.001)return v.toFixed(6);
+  return v.toExponential(4);
+}
+
+function cV(){
+  const raw=parseFloat(document.getElementById('presIn').value);
+  if(isNaN(raw)){
+    ['vPa','vKpa','vMpa','vBar','vMbar','vPsi','vKgcm2','vAtm','vMmhg','vInhg','vTorr','vMmh2o']
+      .forEach(id=>document.getElementById(id).textContent='—');
+    return;
+  }
+  const pa=raw*TO_PA[presUnit];
+
+  // highlight the selected unit card
+  document.querySelectorAll('#presResults .det-i').forEach(d=>{
+    d.style.borderColor='rgba(244,114,182,.3)';
+    d.style.background='var(--bg)';
+  });
+  const selCard=document.getElementById('pr_'+presUnit);
+  if(selCard){selCard.style.borderColor='var(--pink)';selCard.style.background='rgba(244,114,182,.08)';}
+
+  document.getElementById('vPa').textContent    = fmtN(pa);
+  document.getElementById('vKpa').textContent   = fmtN(pa/1e3);
+  document.getElementById('vMpa').textContent   = fmtN(pa/1e6);
+  document.getElementById('vBar').textContent   = fmtN(pa/1e5);
+  document.getElementById('vMbar').textContent  = fmtN(pa/100);
+  document.getElementById('vPsi').textContent   = fmtN(pa/6894.757);
+  document.getElementById('vKgcm2').textContent = fmtN(pa/98066.5);
+  document.getElementById('vAtm').textContent   = fmtN(pa/101325);
+  document.getElementById('vMmhg').textContent  = fmtN(pa/133.322);
+  document.getElementById('vInhg').textContent  = fmtN(pa/3386.39);
+  document.getElementById('vTorr').textContent  = fmtN(pa/133.322);
+  document.getElementById('vMmh2o').textContent = fmtN(pa/9.80665);
+}
+
+/* ══ DATA TYPE TABLE ══ */
+function buildDtTable(){
+  const types = [
+    {t:'BOOL',   b:1,   signed:false, min:0,             max:1,              hmin:'0x00',         hmax:'0x01',         note:''},
+    {t:'SINT',   b:8,   signed:true,  min:-128,          max:127,            hmin:'0x80',         hmax:'0x7F',         note:''},
+    {t:'USINT',  b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'BYTE',   b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'INT',    b:16,  signed:true,  min:-32768,        max:32767,          hmin:'0x8000',       hmax:'0x7FFF',       note:''},
+    {t:'UINT',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'WORD',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'DINT',   b:32,  signed:true,  min:-2147483648,   max:2147483647,     hmin:'0x80000000',   hmax:'0x7FFFFFFF',   note:''},
+    {t:'UDINT',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'DWORD',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'LINT',   b:64,  signed:true,  min:'-2⁶³',        max:'2⁶³-1',        hmin:'0x8000…',      hmax:'0x7FFF…',      note:''},
+    {t:'ULINT',  b:64,  signed:false, min:0,             max:'2⁶⁴-1',        hmin:'0x0000…',      hmax:'0xFFFF…',      note:''},
+    {t:'REAL',   b:32,  signed:true,  min:'±1.18×10⁻³⁸', max:'±3.40×10³⁸',  hmin:'IEEE754',      hmax:'단정밀도',      note:''},
+    {t:'LREAL',  b:64,  signed:true,  min:'±2.23×10⁻³⁰⁸',max:'±1.80×10³⁰⁸', hmin:'IEEE754',     hmax:'배정밀도',      note:''},
+  ];
+
+  const colors = {
+    1:'rgba(148,163,184,.15)',
+    8:'rgba(56,189,248,.10)',
+    16:'rgba(74,222,128,.10)',
+    32:'rgba(251,146,60,.10)',
+    64:'rgba(192,132,252,.10)',
+  };
+  const tcol = {
+    1:'var(--text2)',8:'var(--blue)',16:'var(--green)',32:'var(--orange)',64:'var(--purple)'
+  };
+
+  let rows='';
+  types.forEach(d=>{
+    const bg=colors[d.b]||'transparent';
+    const c=tcol[d.b]||'var(--text)';
+    rows+=`<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:7px 6px;font-weight:700;color:${c};background:${bg}">${d.t}</td>
+      <td style="padding:7px 4px;text-align:center;color:var(--text3)">${d.b}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.min}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.max}</td>
+      <td style="padding:7px 6px;text-align:right;color:var(--text3);font-size:10px">${d.hmin}~${d.hmax}</td>
+    </tr>`;
+  });
+  document.getElementById('dtBody').innerHTML=rows;
+}
+
+
+/* ══ DATA TYPE TABLE ══ */
+function buildDtTable(){
+  const types = [
+    {t:'BOOL',   b:1,   signed:false, min:0,             max:1,              hmin:'0x00',         hmax:'0x01',         note:''},
+    {t:'SINT',   b:8,   signed:true,  min:-128,          max:127,            hmin:'0x80',         hmax:'0x7F',         note:''},
+    {t:'USINT',  b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'BYTE',   b:8,   signed:false, min:0,             max:255,            hmin:'0x00',         hmax:'0xFF',         note:''},
+    {t:'INT',    b:16,  signed:true,  min:-32768,        max:32767,          hmin:'0x8000',       hmax:'0x7FFF',       note:''},
+    {t:'UINT',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'WORD',   b:16,  signed:false, min:0,             max:65535,          hmin:'0x0000',       hmax:'0xFFFF',       note:''},
+    {t:'DINT',   b:32,  signed:true,  min:-2147483648,   max:2147483647,     hmin:'0x80000000',   hmax:'0x7FFFFFFF',   note:''},
+    {t:'UDINT',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'DWORD',  b:32,  signed:false, min:0,             max:4294967295,     hmin:'0x00000000',   hmax:'0xFFFFFFFF',   note:''},
+    {t:'LINT',   b:64,  signed:true,  min:'-2⁶³',        max:'2⁶³-1',        hmin:'0x8000…',      hmax:'0x7FFF…',      note:''},
+    {t:'ULINT',  b:64,  signed:false, min:0,             max:'2⁶⁴-1',        hmin:'0x0000…',      hmax:'0xFFFF…',      note:''},
+    {t:'REAL',   b:32,  signed:true,  min:'±1.18×10⁻³⁸', max:'±3.40×10³⁸',  hmin:'IEEE754',      hmax:'단정밀도',      note:''},
+    {t:'LREAL',  b:64,  signed:true,  min:'±2.23×10⁻³⁰⁸',max:'±1.80×10³⁰⁸', hmin:'IEEE754',     hmax:'배정밀도',      note:''},
+  ];
+
+  const colors = {
+    1:'rgba(148,163,184,.15)',
+    8:'rgba(56,189,248,.10)',
+    16:'rgba(74,222,128,.10)',
+    32:'rgba(251,146,60,.10)',
+    64:'rgba(192,132,252,.10)',
+  };
+  const tcol = {
+    1:'var(--text2)',8:'var(--blue)',16:'var(--green)',32:'var(--orange)',64:'var(--purple)'
+  };
+
+  let rows='';
+  types.forEach(d=>{
+    const bg=colors[d.b]||'transparent';
+    const c=tcol[d.b]||'var(--text)';
+    rows+=`<tr style="border-bottom:1px solid var(--border)">
+      <td style="padding:7px 6px;font-weight:700;color:${c};background:${bg}">${d.t}</td>
+      <td style="padding:7px 4px;text-align:center;color:var(--text3)">${d.b}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.min}</td>
+      <td style="padding:7px 4px;text-align:right;color:var(--text2);font-size:10px">${d.max}</td>
+      <td style="padding:7px 6px;text-align:right;color:var(--text3);font-size:10px">${d.hmin}~${d.hmax}</td>
+    </tr>`;
+  });
+  document.getElementById('dtBody').innerHTML=rows;
+}
+
+
+/* ══ HELPERS ══ */
+function g(id){return parseFloat(document.getElementById(id).value)}
+function s(id,v){document.getElementById(id).textContent=v}
+
+/* ══ PWA ══ */
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('installBar').classList.add('show');
+});
+document.getElementById('installBtn').addEventListener('click',()=>{
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{deferredPrompt=null;document.getElementById('installBar').classList.remove('show')});
+});
+document.getElementById('installClose').addEventListener('click',()=>document.getElementById('installBar').classList.remove('show'));
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+/* ══ INIT ══ */
+cS();cRT();cTR();bTbl();cE();cF();cH("hex");buildDtTable();cV();
+
+</script>
+</body>
+</html>
